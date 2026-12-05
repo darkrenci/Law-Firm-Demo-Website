@@ -227,6 +227,7 @@ export const PageManager: React.FC<PageManagerProps> = ({ onPreviewPage, initial
         headline: 'Corporate Counsel & Strategic Advocacy',
         subheadline: 'Trusted trial representation and high-stakes corporate advisory for discerning institutions.',
         eyebrow: 'Attorneys at Law · Established 2012',
+        showEyebrow: true,
         primaryCtaText: 'Request Consultation',
         primaryCtaLink: '/consultation',
         secondaryCtaText: 'Practice Areas',

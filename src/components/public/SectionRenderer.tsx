@@ -721,14 +721,20 @@ const RenderSectionItem: React.FC<{
               onSelectPart={onSelectPart}
               className={`inline-flex items-center gap-3 ${eyeTypo.justifyClass}`}
             >
-              <div className="h-[1px] w-8 bg-[#c59b63]/40" />
-              <span
-                style={eyeTypo.customStyle}
-                className={`${eyeTypo.fontClass} ${eyeTypo.sizeClass || 'text-xs'} uppercase tracking-[0.3em] ${eyeTypo.colorClass || 'text-[#d4af7a]'} ${eyeTypo.weightClass || 'font-medium'} ${eyeTypo.trackingClass} ${eyeTypo.italicClass}`}
-              >
-                {content.eyebrow || 'Attorneys at Law · Established 1998'}
-              </span>
-              <div className="h-[1px] w-8 bg-[#c59b63]/40" />
+              {content.showEyebrow !== false ? <>
+                <div className="h-[1px] w-8 bg-[#c59b63]/40" />
+                <span
+                  style={eyeTypo.customStyle}
+                  className={`${eyeTypo.fontClass} ${eyeTypo.sizeClass || 'text-xs'} uppercase tracking-[0.3em] ${eyeTypo.colorClass || 'text-[#d4af7a]'} ${eyeTypo.weightClass || 'font-medium'} ${eyeTypo.trackingClass} ${eyeTypo.italicClass}`}
+                >
+                  {content.eyebrow ?? 'Attorneys at Law · Established 1998'}
+                </span>
+                <div className="h-[1px] w-8 bg-[#c59b63]/40" />
+              </> : editMode ? (
+                <span className="border border-dashed border-[#c59b63]/50 px-3 py-1.5 font-cinzel text-[10px] uppercase tracking-wider text-[#8e877e]">
+                  Pre-title hidden · click to restore
+                </span>
+              ) : null}
             </EditablePartWrapper>
 
             {/* Part 3: Main Headline (Header 1) */}

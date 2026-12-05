@@ -1232,6 +1232,7 @@ export const initialPages: Page[] = [
           introVideoUrl: '/videos/introduction.mp4',
           introPosterUrl: '/videos/introduction.jpg',
           establishedText: 'ESTABLISHED 1998 · MAKATI CITY',
+          showEyebrow: true,
           videos: [
             {
               id: 'vid-1',

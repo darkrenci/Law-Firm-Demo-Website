@@ -690,6 +690,22 @@ export const BlockInspector: React.FC<BlockInspectorProps> = ({
               />
             </div>
 
+            {section.type === 'hero' && (
+              <div className="flex items-center justify-between gap-3 border border-[#242430] bg-[#09090d] p-2.5">
+                <div>
+                  <span className="block font-cinzel text-[10px] uppercase tracking-wider text-[#f4e6d0]">Display pre-title</span>
+                  <span className="text-[10px] text-[#8e877e]">Hide it from the page or restore it later.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleContentChange('showEyebrow', content.showEyebrow === false)}
+                  className={`min-w-16 border px-2.5 py-1.5 font-cinzel text-[10px] uppercase ${content.showEyebrow !== false ? 'border-rose-500/50 text-rose-300' : 'border-[#c59b63] bg-[#c59b63] text-[#0d0d11]'}`}
+                >
+                  {content.showEyebrow !== false ? 'Remove' : 'Add'}
+                </button>
+              </div>
+            )}
+
             {/* Quick Typography & Tone for Eyebrow */}
             <PartTypographyQuickEditor
               partId="eyebrow"
