@@ -423,9 +423,7 @@ class DatabaseService {
 
         const hero = mod.sections.find(s => s.id === 'sec-hero' || s.type === 'hero');
         const hasDuplicateIntro = mod.sections.some(s => s.id === 'sec-intro');
-        const isNotExactBody = hero?.content?.body !== bodyText;
-        const hasEyebrow = Boolean(hero?.content?.eyebrow);
-        if (hero && (!hero.content?.body || hero.content?.subheadline || hasDuplicateIntro || isNotExactBody || hasEyebrow)) {
+        if (hero && (!hero.content?.body || hasDuplicateIntro)) {
           cleaned = true;
           mod = {
             ...mod,
@@ -433,7 +431,7 @@ class DatabaseService {
               .filter(s => s.id !== 'sec-intro')
               .map(s => {
                 if (s.id === 'sec-hero' || s.type === 'hero') {
-                  const { eyebrow, subheadline, ctaPrimaryText, ctaPrimaryLink, ctaSecondaryText, ctaSecondaryLink, ...restContent } = s.content || {};
+                  const restContent = s.content || {};
                   return {
                     ...s,
                     content: {
@@ -441,7 +439,7 @@ class DatabaseService {
                       imageUrl: restContent.imageUrl || '/assets/founding-partners.jpg',
                       imageAlt: restContent.imageAlt || 'Lalusis & Partners Founding Partners',
                       imageCaption: restContent.imageCaption || 'Partners of Lalusis & Partners · Atty. Levy John L.V. Lalusis · Senior Partner Atty. Diosdado Anselmo Q. Lalusis · Atty. Leo Anselmo L.V. Lalusis',
-                      body: bodyText,
+                      body: restContent.body || bodyText,
                       introVideoUrl: restContent.introVideoUrl || '/videos/introduction.mp4',
                       introPosterUrl: restContent.introPosterUrl || '/videos/introduction.jpg',
                     },
@@ -454,7 +452,7 @@ class DatabaseService {
       }
       if (mod.id === 'page-about' || mod.slug === 'about') {
         const aboutStory = mod.sections.find(s => s.id === 'sec-about-story' || (s.type === 'imageText' && s.title?.includes('Heritage')));
-        if (aboutStory && aboutStory.content?.body !== bodyText) {
+        if (aboutStory && !aboutStory.content?.body) {
           cleaned = true;
           mod = {
             ...mod,
@@ -464,7 +462,7 @@ class DatabaseService {
                   ...s,
                   content: {
                     ...s.content,
-                    body: bodyText,
+                    body: s.content?.body || bodyText,
                   },
                 };
               }
@@ -472,185 +470,6 @@ class DatabaseService {
             }),
           };
         }
-      }
-      if (mod.sections.some((s) => s.id === 'sec-stats' || (s.type === 'stats' && s.title === 'Firm Milestones'))) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.filter(
-            (s) => s.id !== 'sec-stats' && !(s.type === 'stats' && s.title === 'Firm Milestones')
-          ),
-        };
-      }
-      // Remove unwanted sections: Why Choose Us (Ethos), Guiding Principles (Values), redundant hero headers, home contact-info, CTA banners, and about hero header
-      const sectionsToHide = new Set([
-        'sec-why-us',
-        'sec-about-values',
-        'sec-about-hero',
-        'sec-attorneys-hero',
-        'sec-pa-hero',
-        'sec-contact-hero',
-        'sec-contact-info',
-        'sec-cta',
-        'sec-attorneys-cta',
-        'sec-pa-cta',
-      ]);
-      const shouldRemoveSection = (s: any) =>
-        sectionsToHide.has(s.id) ||
-        s.type === 'cta' ||
-        s.content?.headline?.toLowerCase().includes('schedule') ||
-        s.content?.heading?.toLowerCase().includes('schedule') ||
-        s.content?.headline?.toLowerCase().includes('consult with our senior') ||
-        s.content?.heading?.toLowerCase().includes('consult with our senior') ||
-        s.content?.headline?.toLowerCase().includes('retain strategic counsel') ||
-        s.content?.heading?.toLowerCase().includes('retain strategic counsel') ||
-        s.content?.heading?.toLowerCase().includes('a legacy of strategic') ||
-        s.content?.headline?.toLowerCase().includes('a legacy of strategic') ||
-        s.content?.subheading?.toLowerCase().includes('founded in 1998') ||
-        s.content?.subheadline?.toLowerCase().includes('founded in 1998') ||
-        s.title?.toLowerCase().includes('about hero header');
-
-      if (mod.sections.some(s => shouldRemoveSection(s))) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.filter(s => !shouldRemoveSection(s)),
-        };
-      }
-
-      // Sanitize any residual imageEyebrow or imageCaption containing 'Institutional Standard' or 'Quezon City Legal Chambers'
-      if (mod.sections.some(s =>
-        s.content?.imageEyebrow?.toLowerCase().includes('institutional') ||
-        s.content?.imageCaption?.toLowerCase().includes('quezon city legal chambers') ||
-        s.content?.caption?.toLowerCase().includes('quezon city legal chambers')
-      )) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.map(s => {
-            if (s.content) {
-              return {
-                ...s,
-                content: {
-                  ...s.content,
-                  imageEyebrow: s.content.imageEyebrow?.toLowerCase().includes('institutional') ? '' : s.content.imageEyebrow,
-                  imageCaption: s.content.imageCaption?.toLowerCase().includes('quezon city legal chambers') ? '' : s.content.imageCaption,
-                  caption: s.content.caption?.toLowerCase().includes('quezon city legal chambers') ? '' : s.content.caption,
-                },
-              };
-            }
-            return s;
-          }),
-        };
-      }
-
-      // Replace contact heading with Connect with Our Partners
-      if (mod.sections.some(s =>
-        s.id === 'sec-contact-main' &&
-        (s.content?.headline !== 'Connect with Our Partners' || s.content?.heading !== 'Connect with Our Partners')
-      )) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.map(s => {
-            if (s.id === 'sec-contact-main') {
-              return {
-                ...s,
-                content: {
-                  ...s.content,
-                  eyebrow: '',
-                  headline: 'Connect with Our Partners',
-                  heading: 'Connect with Our Partners',
-                  subheadline: '',
-                  subheading: '',
-                },
-              };
-            }
-            return s;
-          }),
-        };
-      }
-
-      // Remove all small gold eyebrows across all sections
-      if (mod.sections.some(s => Boolean(s.content?.eyebrow))) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.map(s => ({
-            ...s,
-            content: {
-              ...s.content,
-              eyebrow: '',
-            },
-          })),
-        };
-      }
-
-      // Clear boilerplate subtitles / descriptions across practice areas, attorneys, and contact
-      const hasUnwantedSubtitles = mod.sections.some(s =>
-        s.content?.description?.includes('cross-border') ||
-        s.content?.subheadline?.includes('cross-border') ||
-        s.content?.description?.includes('Fourteen dedicated') ||
-        s.content?.description?.includes('Our partners blend specialized') ||
-        s.content?.body?.includes('Schedule a confidential evaluation') ||
-        s.content?.subheadline?.includes('Future Point Plaza Suites, Panay') ||
-        s.content?.subheading?.includes('Future Point Plaza Suites, Panay') ||
-        s.content?.subheading?.includes('Grand Tower') ||
-        s.content?.subheading?.includes('Ayala') ||
-        (s.id === 'sec-practices' && (s.content?.description || s.content?.subheadline)) ||
-        (s.id === 'sec-contact-info' && (s.content?.subheading || s.content?.subheadline || s.subtitle)) ||
-        (s.id === 'sec-attorneys-grid' && (s.content?.description || s.content?.subheadline)) ||
-        (s.id === 'sec-attorneys-cta' && (s.content?.body || s.content?.subheadline)) ||
-        (s.id === 'sec-pa-grid' && (s.content?.description || s.content?.subheadline)) ||
-        (s.id === 'sec-pa-cta' && (s.content?.body || s.content?.subheadline)) ||
-        (s.id === 'sec-contact-main' && (s.content?.subheadline || s.content?.subheading))
-      );
-
-      if (hasUnwantedSubtitles) {
-        cleaned = true;
-        mod = {
-          ...mod,
-          sections: mod.sections.map(s => {
-            const isTarget =
-              s.id === 'sec-practices' ||
-              s.id === 'sec-contact-info' ||
-              s.id === 'sec-attorneys-grid' ||
-              s.id === 'sec-attorneys-cta' ||
-              s.id === 'sec-pa-grid' ||
-              s.id === 'sec-pa-cta' ||
-              s.id === 'sec-contact-main' ||
-              s.content?.description?.includes('cross-border') ||
-              s.content?.subheadline?.includes('cross-border') ||
-              s.content?.description?.includes('Fourteen dedicated') ||
-              s.content?.description?.includes('Our partners blend specialized') ||
-              s.content?.body?.includes('Schedule a confidential evaluation') ||
-              s.content?.subheadline?.includes('Future Point Plaza Suites, Panay') ||
-              s.content?.subheading?.includes('Future Point Plaza Suites, Panay') ||
-              s.content?.subheading?.includes('Grand Tower') ||
-              s.content?.subheading?.includes('Ayala');
-
-            if (isTarget) {
-              const { description, subheadline, subheading, body, ...restContent } = s.content || {};
-              const nextContent: Record<string, any> = {
-                ...restContent,
-                description: '',
-                subheadline: '',
-                subheading: '',
-              };
-              if (s.id === 'sec-attorneys-cta' || s.id === 'sec-pa-cta' || s.content?.body?.includes('Schedule a confidential evaluation')) {
-                nextContent.body = '';
-              } else if (body !== undefined) {
-                nextContent.body = body;
-              }
-              return {
-                ...s,
-                subtitle: '',
-                content: nextContent,
-              };
-            }
-            return s;
-          }),
-        };
       }
       return mod;
     });
