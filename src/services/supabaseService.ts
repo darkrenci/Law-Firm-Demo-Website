@@ -56,6 +56,10 @@ export class SupabaseService {
       return false;
     }
 
+    // A successful probe remains valid for this browser session. Individual
+    // requests still clear isSchemaReady when the backend reports a schema error.
+    if (this.hasCheckedSchema && this.isSchemaReady) return true;
+
     try {
       const { error } = await contentClient.from('site_settings').select('id').limit(1);
       if (error) {

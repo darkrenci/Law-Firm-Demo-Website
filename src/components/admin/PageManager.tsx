@@ -414,10 +414,9 @@ export const PageManager: React.FC<PageManagerProps> = ({ onPreviewPage, initial
     setIsSaving(true);
     try {
       await db.savePage(pageToSave, `Updated via Live Visual Builder (${pageToSave.sections?.length || 0} sections)`);
-      await db.refreshFromSupabase();
       const persisted = db.getPageById(pageToSave.id);
       if (!persisted) {
-        throw new Error('The saved page could not be read back from MySQL. Please try again.');
+        throw new Error('The saved page could not be read back. Please try again.');
       }
       const persistedSections = new Map((persisted.sections || []).map((section) => [section.id, section]));
       const bodyMismatch = (pageToSave.sections || []).find((section) => {
@@ -425,13 +424,13 @@ export const PageManager: React.FC<PageManagerProps> = ({ onPreviewPage, initial
         return persistedSections.get(section.id)?.content?.body !== section.content.body;
       });
       if (bodyMismatch) {
-        throw new Error(`MySQL did not return the latest formatted text for "${bodyMismatch.title || bodyMismatch.id}". Please try again.`);
+        throw new Error(`The latest formatted text for "${bodyMismatch.title || bodyMismatch.id}" could not be verified. Please try again.`);
       }
       workingPageRef.current = JSON.parse(JSON.stringify(persisted));
       setWorkingPage(workingPageRef.current);
       setIsDirty(false);
       setIsSaving(false);
-      toast.success('Page Saved & Published', 'MySQL confirmed the formatted page content. It is now live on the public website.');
+      toast.success('Page Saved & Published', 'The database confirmed the page content. It is now live on the public website.');
     } catch (err) {
       setIsSaving(false);
       toast.error('Failed to Save Page', (err as Error).message);
